@@ -7,6 +7,12 @@ import Combine
     @Published var busy = false
     @Published var paused = false
     @Published var message = ""
+    @Published var language = UserDefaults.standard.string(forKey: "language") ?? "auto" {
+        didSet {
+            UserDefaults.standard.set(language, forKey: "language")
+            rebuildMenus()
+        }
+    }
     private let engine = Engine()
     private var timer: AnyCancellable?
     private var item: NSStatusItem!
@@ -34,24 +40,28 @@ import Combine
         window.setContentSize(NSSize(width: 940, height: 620))
         window.center()
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        rebuildMenus()
+        wakeObserver = NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)
+            .receive(on: RunLoop.main).sink { [weak self] _ in self?.reset = true }
+        show()
+        update(scan: true)
+    }
+    private func rebuildMenus() {
         let menu = NSMenu()
         menu.addItem(withTitle: tr("打开 ElectronDiet","Open ElectronDiet"), action: #selector(show), keyEquivalent: "").target = self
+        toggle.title = paused ? tr("继续","Resume") : tr("暂停","Pause")
         toggle.action = #selector(pause)
         toggle.target = self
         menu.addItem(toggle)
         menu.addItem(.separator())
         menu.addItem(withTitle: tr("退出","Quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        item.menu = menu
+        item?.menu = menu
         let main = NSMenu()
         let root = main.addItem(withTitle: "ElectronDiet", action: nil, keyEquivalent: "")
         root.submenu = NSMenu()
         root.submenu?.addItem(withTitle: tr("关闭窗口","Close Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         root.submenu?.addItem(withTitle: tr("退出 ElectronDiet","Quit ElectronDiet"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         NSApp.mainMenu = main
-        wakeObserver = NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)
-            .receive(on: RunLoop.main).sink { [weak self] _ in self?.reset = true }
-        show()
-        update(scan: true)
     }
     @objc func show() {
         if window.isMiniaturized { window.deminiaturize(nil) }

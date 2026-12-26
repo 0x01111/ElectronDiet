@@ -80,7 +80,11 @@ func aggregate(_ frame: Frame, after previous: Frame?) -> [String: Usage] {
 }
 
 func tr(_ zh: String, _ en: String) -> String {
-    Locale.preferredLanguages.first?.hasPrefix("zh") == true ? zh : en
+    switch UserDefaults.standard.string(forKey: "language") {
+    case "zh": return zh
+    case "en": return en
+    default: return Locale.preferredLanguages.first?.hasPrefix("zh") == true ? zh : en
+    }
 }
 func percent(_ value: Double?) -> String { value.map { String(format: "%.1f%%", $0) } ?? "—" }
 func label(_ id: String) -> String { URL(fileURLWithPath: id).deletingPathExtension().lastPathComponent }

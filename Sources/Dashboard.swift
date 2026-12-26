@@ -24,6 +24,12 @@ struct Dashboard: View {
                 Text(tr("24 小时排行","24h ranking")).tag(true)
             }.labelsHidden().pickerStyle(.segmented).frame(width: 220)
             Spacer()
+            Picker("", selection: $model.language) {
+                Text(tr("自动","Auto")).tag("auto")
+                Text("EN").tag("en")
+                Text("中文").tag("zh")
+            }.labelsHidden().pickerStyle(.menu).frame(width: 78)
+            .help(tr("切换语言","Switch language"))
             Button(model.paused ? tr("继续","Resume") : tr("暂停","Pause")) { model.pause() }
             Button(tr("重新扫描","Rescan")) { model.update(scan: true) }.disabled(model.busy || model.paused)
             Button(tr("导出报告","Export report")) { model.export() }.buttonStyle(.borderedProminent)
