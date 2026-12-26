@@ -1,2 +1,11 @@
-build/
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+
+# Build artifacts
+build/
+
+# Local / temporary files
+*.bak
+*.tmp
